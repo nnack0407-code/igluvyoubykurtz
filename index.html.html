@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Instagram Profile Stalker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background-color: #fafafa; overflow: hidden; }
+        .page-1 { display: flex; align-items: center; justify-content: center; height: 100vh; width: 100%; }
+        .card { background: white; padding: 25px; border: 1px solid #dbdbdb; border-radius: 12px; text-align: center; width: 320px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .cat-logo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid #efefef; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border: 1px solid #dbdbdb; border-radius: 5px; background: #fafafa; font-size: 14px; }
+        .btn-main { width: 100%; padding: 12px; background: #0095f6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 999; flex-direction: column; overflow-y: scroll; scroll-behavior: smooth; }
+        #overlay::-webkit-scrollbar { display: none; }
+        
+        .image-container { display: flex; flex-direction: column; align-items: center; width: 100%; padding-bottom: 200px; position: relative; }
+        .full-img { max-width: 90%; height: auto; min-height: 60vh; object-fit: contain; margin-top: 40px; animation: fadeIn 1.5s ease-in; }
+
+        /* กล่องเนื้อเพลงขนาดเล็ก ชิดขวา */
+        .lyrics-container {
+            display: none; 
+            position: fixed; /* ลอยอยู่กับที่เมื่อถึงเวลา */
+            bottom: 110px; /* อยู่เหนือเครื่องเล่นเพลง */
+            right: 20px;
+            width: 200px; /* ย่อขนาดให้เล็ก */
+            max-height: 250px;
+            background: rgba(0, 0, 0, 0.6); 
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 12px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 1001;
+            overflow-y: auto;
+        }
+        .lyrics-wrapper {
+            color: #fff; text-align: right;
+            font-size: 12px; /* ขนาดอักษรเล็กลง */
+            line-height: 1.6;
+        }
+        .lyrics-title { color: #0095f6; font-weight: bold; font-size: 14px; margin-bottom: 8px; }
+        
+        .player-container {
+            position: fixed; bottom: 20px; right: 20px;
+            z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+        }
+        .dev-name {
+            color: rgba(255, 255, 255, 0.7); font-size: 10px; font-weight: bold;
+            background: rgba(0, 0, 0, 0.5); padding: 4px 10px; border-radius: 20px;
+        }
+        .mini-player { 
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); 
+            padding: 10px; border-radius: 15px; width: 200px; color: white; 
+            display: flex; flex-direction: column; gap: 4px; 
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .player-row { display: flex; align-items: center; gap: 8px; }
+        .mini-btn { background: white; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #000; flex-shrink: 0; }
+        .mini-seek { flex-grow: 1; height: 3px; cursor: pointer; accent-color: #0095f6; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="page-1">
+        <div class="card">
+            <img src="https://cdn.discordapp.com/attachments/963451394747166801/1500935490768212069/cat.png?..." class="cat-logo">
+            <h2 style="font-size: 1.1rem; color: #262626; margin: 10px 0;">ฮั่นแน่หลงกดเข้ามาแล้ววว</h2>
+            <input type="text" id="igName" value="kurtz_.888">
+            <button class="btn-main" onclick="launchSurprise()">วิเคราะห์ข้อมูล</button>
+            <div style="margin-top: 15px;">
+                <button onclick="magicOpen()" style="width: 100%; padding: 10px; background: #4285F4; color: white; border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer;">
+                    🚀 เปิดด้วย Chrome (หากไม่มีเสียง)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay">
+        <div class="image-container" id="scrollContent">
+            <img src="https://cdn.discordapp.com/attachments/963451394747166801/1500935640794009671/kiuu.png?..." class="full-img">
+            
+            <!-- กล่องเนื้อเพลงแบบย่อส่วน (ชิดขวา) -->
+            <div class="lyrics-container" id="lyricsBox">
+                <div class="lyrics-wrapper">
+                    <div class="lyrics-title">สารภาพลดโทษกึ่งหนึ่ง</div>
+                    [Maxmillor]<br>
+                    ไม่อยากจะเชื่อเลย ฉันไม่อยากจะเชื่อ <br>
+                    เหมือนเดิมเธอออกไปเที่ยว ไปกับเพื่อน<br>
+                    ไอเราก็วางใจและไม่อยากมีเรื่อง <br>
+                    ใจฉันยังคงนิ่งไม่ต่างจากหินที่ไม่อาจจะเคลื่อน<br>
+                    ใครที่เข้ามาแล้วก็พูดอะไร แต่ใจฉันไม่สั่นสะเทือน หากเธอกบอกฉันให้วางใจ<br>
+                    ถ้าไม่ให้เชื่อเธอจะเชื่อใคร แต่บอกบรรยากาศมันพาไป<br>
+                    ไม่อยากจะเชื่อเลย ก่อนนี้เธอก็แสนดีไม่มีขาด<br>
+                    หากแต่ตอนเหล้ามันเข้าที่ปาก เธอตัดความสัมพันธ์เราให้ขาด<br>
+                    โดยใช้ข้ออ้างว่าเธอแค่เมา แล้วทำอะไรหล่ะ แค่เอาหรอ?<br>
+                    ขอบคุณสำหรับเวลาที่เสียมานาน แล้วไอเรื่องแบบนี้ต่อให้เธอสารภาพ<br>
+                    โทษมันก็ไม่ลด เพราะงั้นเชิญออกไป <br><br>
+                    [Porzax]<br>
+                    ได้โปรดเถอะไปจากฉัน เธอเอาความเศร้าที่เหลือทั้งหมดมาฝากกัน<br>
+                    และเอาความรักในคำของฉันไปฝากมัน <br>
+                    ตอนไปกับเขาในใจเธอนึกถึงฉันบ้างไหม <br>
+                    ตอนกอดกับเขา ภาพฉันเคยลอยขึ้นมาบ้างไหม?<br>
+                    เธอเอาฉันไปไว้ที่ตรงไหน ใจของฉันมันยังสำคัญอยู่ไหม <br>
+                    ตาที่ฉันได้มองเธอ หลังจากนี้มันจะไม่เหมือนเดิม <br>
+                    อีกต่อไป......<br><br>
+                    [Maxmillor]<br>
+                    ก่อนนี้เธอก็แสนดีไม่มีขาด<br>
+                    หากแต่ตอนเหล้ามันเข้าที่ปาก เธอตัดความสัมพันธ์เราให้ขาด...
+                </div>
+            </div>
+
+            <img src="https://cdn.discordapp.com/attachments/963451394747166801/1500936332040470559/106bf5cd0f79d21a2e13b4e051f34629.png?..." class="full-img" id="finalImg" style="margin-top: 100px;">
+        </div>
+        
+        <div class="player-container">
+            <div class="dev-name">IG: kurtz_.888</div>
+            <div class="mini-player">
+                <div style="font-size:10px; font-weight:bold; margin-bottom:2px;">🎵 MaxMillor x Porzax</div>
+                <div class="player-row">
+                    <button class="mini-btn" id="playBtn" onclick="togglePlay()">⏸</button>
+                    <input type="range" class="mini-seek" id="seekBar" value="0" step="1">
+                </div>
+            </div>
+        </div>
+        <div id="player" style="display:none;"></div>
+    </div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        var isPlaying = true;
+        var lyricsShown = false;
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0', width: '0', videoId: '9yRZGnUCnLg',
+                playerVars: { 'autoplay': 1, 'controls': 0, 'modestbranding': 1, 'origin': window.location.origin },
+                events: { 'onReady': function() { setInterval(checkTime, 500); } }
+            });
+        }
+
+        function checkTime() {
+            if (player && player.getCurrentTime) {
+                let currentTime = player.getCurrentTime();
+                document.getElementById('seekBar').max = player.getDuration();
+                document.getElementById('seekBar').value = currentTime;
+
+                // โชว์เนื้อเพลงตอน 36 วินาที
+                if (currentTime >= 36 && !lyricsShown) {
+                    document.getElementById('lyricsBox').style.display = 'block';
+                    lyricsShown = true;
+                }
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) { player.pauseVideo(); document.getElementById('playBtn').innerText = "▶"; }
+            else { player.playVideo(); document.getElementById('playBtn').innerText = "⏸"; }
+            isPlaying = !isPlaying;
+        }
+
+        function launchSurprise() {
+            const overlay = document.getElementById('overlay');
+            overlay.style.display = 'flex';
+            if (player && typeof player.playVideo === 'function') {
+                player.playVideo();
+                player.unMute();
+            }
+            
+            setTimeout(() => {
+                let scrollInterval = setInterval(() => {
+                    overlay.scrollTop += 1.0;
+                    if (overlay.scrollTop + window.innerHeight >= overlay.scrollHeight - 20) {
+                        clearInterval(scrollInterval);
+                    }
+                }, 30)
+            }, 2000);
+        }
+
+        function magicOpen() {
+            const myUrl = window.location.href; 
+            const chromeIntent = "intent://" + myUrl.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;end";
+            if (/Android/i.test(navigator.userAgent)) { window.location.href = chromeIntent; }
+            else { navigator.clipboard.writeText(myUrl).then(() => alert("คัดลอกลิงก์แล้ว!")); }
+        }
+    </script>
+</body>
+</html>
